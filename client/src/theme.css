@@ -1,0 +1,211 @@
+/* Self-hosted brand fonts (Barlow, Barlow Condensed, Playfair Display —
+   latin subsets, woff2 files in ./assets/fonts/). These used to load via a
+   render-blocking @import from fonts.googleapis.com: in the webview
+   that remote stylesheet could stall first paint indefinitely, leaving a
+   completely white page. Local @font-face files can never block the page
+   on an outside network request. */
+@font-face {
+  font-family: "Barlow";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/playfair-display-600-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/playfair-display-700-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/playfair-display-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/playfair-display-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./assets/fonts/playfair-display-800.woff2") format("woff2");
+}
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-condensed: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+
+  /* Brand palette — exactly the RoadxSolutions RX logo colours:
+     dark navy blue, bright red, white. Token names are kept from the
+     previous theme; "gold" now holds the logo red and "paper" the navy. */
+  --color-night: #ffffff;
+  --color-coal: #f2f5f9;
+  --color-panel: #ffffff;
+  --color-panel2: #eef2f8;
+  --color-gold: #c8102e;
+  --color-goldsoft: #a50d26;
+  --color-paper: #0a1f3d;
+  --color-cream: #f2f5f9;
+  --color-ink: #0a1f3d;
+  --color-inkdim: #4c5a70;
+  --color-mist: #4c5a70;
+  --color-line: #dbe1ea;
+  --color-navy: #0a1f3d;
+  --color-navydeep: #071630;
+  --color-brandred: #c8102e;
+  --color-redbright: #c8102e;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #0a1f3d;
+  --dim: #4c5a70;
+  --border: #dbe1ea;
+  --accent: #c8102e;
+  --radius: 12px;
+  --space-surface: var(--surface);
+  --space-surface-alt: #eef2f8;
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  /* Safety net against any stray horizontal overflow on small screens;
+     "clip" (unlike "hidden") keeps the sticky header working. */
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
+
+@keyframes rx-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.rx-spin-slow {
+  animation: rx-spin-slow 24s linear infinite;
+}
+
+/* Hero truck-types strip on phones: the track holds the list twice and
+   slides exactly one half (-50%) before looping, so it rotates forever
+   with no visible jump. */
+@keyframes rx-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.rx-marquee-track {
+  animation: rx-marquee 24s linear infinite;
+}
+/* A finger resting on the strip pauses it so a truck type can be tapped. */
+.rx-marquee-track:active {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx-spin-slow { animation: none; }
+  .rx-marquee-track { animation: none; }
+  html { scroll-behavior: auto; }
+}

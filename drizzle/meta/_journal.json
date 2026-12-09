@@ -1,0 +1,62 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795430768667,
+      "tag": "0001_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795430768667,
+      "tag": "0002_quote_requests_and_contact_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795441180178,
+      "tag": "0003_document_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795441863776,
+      "tag": "0004_add_blog_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795546677095,
+      "tag": "0005_owner_auth_attempts_lockout",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795724851044,
+      "tag": "0006_add_reviews_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795724957717,
+      "tag": "0007_add_flat_fee_leads_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795726025991,
+      "tag": "0008_add_driver_applications_table",
+      "breakpoints": true
+    }
+  ]
+}
