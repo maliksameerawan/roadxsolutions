@@ -6,7 +6,8 @@ import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { ErrorBoundary } from "./ErrorBoundary";
 // The 3D truck viewer is imported STATICALLY, on purpose: it used to
-// load through React.lazy + a dynamic import(), and in the // webview's private rendering that dynamic import can fail to resolve
+// load through React.lazy + a dynamic import(), and in the
+// webview's private rendering that dynamic import can fail to resolve
 // — the Suspense fallback (an empty navy stage) then stayed on screen
 // forever and the truck "never showed", even though the same build
 // rendered fine in a desktop browser. Three.js now ships in the main
@@ -33,6 +34,29 @@ import boxTruckImg from "./assets/box-truck-uniform.webp";
 import hotshotImg from "./assets/hotshot-uniform.webp";
 
 const FIELDS = actionFields<typeof Actions>();
+
+// Bot guard shared by every public form (security fix, 2026-12-10): a
+// honeypot field bots fill in and humans never see, plus the moment the
+// form first appeared — the server rejects instant submits. `reset()`
+// re-arms the timer when a modal form opens (mount time would be page
+// load otherwise). The server also rate-limits per submitted email /
+// phone, because the action context carries no client IP to limit on.
+function useBotGuard() {
+  const startedAtRef = useRef(Date.now());
+  const [honeypot, setHoneypot] = useState("");
+  return {
+    fields: { website: honeypot, formStartedAt: startedAtRef.current },
+    reset: () => { startedAtRef.current = Date.now(); },
+    honeypotInput: (
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+        </label>
+      </div>
+    ),
+  };
+}
 
 const EMAIL = "zackalbert.dispatch@gmail.com";
 const WHATSAPP_DISPLAY = "+92 339 4126983";
@@ -884,6 +908,8 @@ function HeroLogo() {
 // line and this button stayed, then moved together to Get a Quote.)
 function FlatFeeClaim() {
   const [open, setOpen] = useState(false);
+  const guard = useBotGuard();
+  useEffect(() => { if (open) guard.reset(); }, [open]);
   const [draft, setDraft] = useState({ name: "", phone: "", email: "", truckType: "Dry Van", mcNumber: "" });
   const [formError, setFormError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -896,6 +922,7 @@ function FlatFeeClaim() {
         email: draft.email,
         truckType: draft.truckType as (typeof REVIEW_TRUCK_TYPES)[number],
         mcNumber: draft.mcNumber,
+        ...guard.fields,
       }),
     onSuccess: () => {
       setSaved(true);
@@ -964,6 +991,7 @@ function FlatFeeClaim() {
                 onSubmit={(e) => { e.preventDefault(); submitClaim(); }}
                 noValidate
               >
+                {guard.honeypotInput}
                 <p className="text-[15px] leading-relaxed text-[var(--color-mist)]">
                   Fill in your basic details and we will contact you to start dispatching at the $120 flat fee. No upfront payment, no long-term contract.
                 </p>
@@ -1060,6 +1088,8 @@ const US_STATES = [
 
 function DriverApplyNow() {
   const [open, setOpen] = useState(false);
+  const guard = useBotGuard();
+  useEffect(() => { if (open) guard.reset(); }, [open]);
   const [draft, setDraft] = useState({ name: "", phone: "", licenseType: "CDL Class A", state: "Texas" });
   const [formError, setFormError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -1071,6 +1101,7 @@ function DriverApplyNow() {
         phone: draft.phone,
         licenseType: draft.licenseType as (typeof LICENSE_TYPES)[number],
         state: draft.state as (typeof US_STATES)[number],
+        ...guard.fields,
       }),
     onSuccess: () => {
       setSaved(true);
@@ -1138,6 +1169,7 @@ function DriverApplyNow() {
                 onSubmit={(e) => { e.preventDefault(); submitSave(); }}
                 noValidate
               >
+                {guard.honeypotInput}
                 <p className="text-[15px] leading-relaxed text-[var(--color-mist)]">
                   Tell us your license, your state, your name and your phone number — we will contact you about the driving job.
                 </p>
@@ -1814,6 +1846,8 @@ function fmtFileSize(bytes: number): string {
 
 function DocUploadForm() {
   const [open, setOpen] = useState(false);
+  const guard = useBotGuard();
+  useEffect(() => { if (open) guard.reset(); }, [open]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -1847,6 +1881,7 @@ function DocUploadForm() {
           documentType: p.documentType as "MC Authority Letter",
           fileName: p.file.name,
           dataBase64,
+          ...guard.fields,
         });
         done += 1;
         setProgress(done);
@@ -1922,6 +1957,7 @@ function DocUploadForm() {
             </div>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+              {guard.honeypotInput}
               <div className="space-y-3.5">
                 <div>
                   <label className={labelCls} htmlFor="doc-name">Your Name *</label>
@@ -2376,6 +2412,7 @@ function Testimonials() {
   const queryClient = useQueryClient();
   const [showAll, setShowAll] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const guard = useBotGuard();
   const [draft, setDraft] = useState<{ name: string; truckType: string; rating: number; text: string }>({ name: "", truckType: "Dry Van", rating: 5, text: "" });
   const [formError, setFormError] = useState("");
   const [justAdded, setJustAdded] = useState(false);
@@ -2406,6 +2443,7 @@ function Testimonials() {
         truckType: draft.truckType as (typeof REVIEW_TRUCK_TYPES)[number],
         rating: draft.rating,
         text: draft.text,
+        ...guard.fields,
       }),
     onSuccess: () => {
       setJustAdded(true);
@@ -2474,6 +2512,7 @@ function Testimonials() {
               onSubmit={(e) => { e.preventDefault(); submitReviewForm(); }}
               noValidate
             >
+              {guard.honeypotInput}
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <div>
                   <label className={labelCls} htmlFor="review-name">Your Name *</label>
@@ -2515,7 +2554,7 @@ function Testimonials() {
               {formError && <p className="text-[15px] font-semibold text-[#c8102e]" role="alert">{formError}</p>}
               {justAdded && (
                 <p className="flex items-center gap-2 text-[15px] font-semibold text-[var(--color-paper)]" role="status">
-                  <IconCheck className="h-5 w-5 text-[var(--color-gold)]" /> Thank you — your review is live at the top of the list below.
+                  <IconCheck className="h-5 w-5 text-[var(--color-gold)]" /> Thank you — your review is waiting for the owner's approval and will appear here once approved.
                 </p>
               )}
               <button
@@ -2586,6 +2625,7 @@ const labelCls = "mb-1.5 block text-[13px] font-bold uppercase tracking-wider te
 function QuoteForm({ truckType, setTruckType }: { truckType: string; setTruckType: (v: string) => void }) {
   const [form, setForm] = useState({ name: "", company: "", phone: "", email: "", mcNumber: "", truckCount: "1", currentLocation: "", preferredLanes: "", message: "" });
   const [error, setError] = useState("");
+  const guard = useBotGuard();
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   const submitQuote = useMutation({
     mutationFn: async () =>
@@ -2600,6 +2640,7 @@ function QuoteForm({ truckType, setTruckType }: { truckType: string; setTruckTyp
         currentLocation: form.currentLocation,
         preferredLanes: form.preferredLanes,
         message: form.message,
+        ...guard.fields,
       }),
     onError: (e) => setError(e instanceof Error ? e.message : "Something went wrong — please try again or reach us on WhatsApp."),
   });
@@ -2664,6 +2705,7 @@ function QuoteForm({ truckType, setTruckType }: { truckType: string; setTruckTyp
               </div>
             ) : (
               <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+                {guard.honeypotInput}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className={labelCls} htmlFor="q-name">Your Name *</label>
@@ -2729,9 +2771,10 @@ function QuoteForm({ truckType, setTruckType }: { truckType: string; setTruckTyp
 function Contact() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [error, setError] = useState("");
+  const guard = useBotGuard();
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   const send = useMutation({
-    mutationFn: async () => await api.submitContact({ name: form.name, email: form.email, phone: form.phone, subject: form.subject, message: form.message }),
+    mutationFn: async () => await api.submitContact({ name: form.name, email: form.email, phone: form.phone, subject: form.subject, message: form.message, ...guard.fields }),
     onError: (e) => setError(e instanceof Error ? e.message : "Something went wrong — please try again."),
   });
   const submit = () => {
@@ -2788,6 +2831,7 @@ function Contact() {
               </div>
             ) : (
               <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+                {guard.honeypotInput}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className={labelCls} htmlFor="c-name">Your Name *</label>
@@ -2947,7 +2991,7 @@ function DocumentCard({ d }: { d: InboxDocument }) {
   );
 }
 
-type InboxTab = "quotes" | "messages" | "documents" | "blog" | "flatfee" | "drivers";
+type InboxTab = "quotes" | "messages" | "documents" | "blog" | "flatfee" | "drivers" | "reviews";
 
 type InboxFlatFeeLead = ApiResponse<typeof api, "listFlatFeeLeads">["leads"][number];
 
@@ -2998,6 +3042,41 @@ function DriverApplicationCard({ app }: { app: InboxDriverApplication }) {
   );
 }
 
+type InboxPendingReview = ApiResponse<typeof api, "listPendingReviews">["reviews"][number];
+
+function PendingReviewCard({ r, onApprove, onDelete, busy }: { r: InboxPendingReview; onApprove: () => void; onDelete: () => void; busy: boolean }) {
+  return (
+    <article className="rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="font-serif text-xl font-bold leading-snug text-[var(--color-paper)]">{r.name}</h3>
+          <p className="text-[15px] text-[var(--color-mist)]">{r.truckType} · {r.rating} / 5 stars</p>
+        </div>
+        <span className="shrink-0 text-[13px] text-[var(--color-mist)]">{fmtInboxDate(r.createdAt)}</span>
+      </div>
+      <p className="mt-3 leading-relaxed text-[var(--color-paper)]">{r.text}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onApprove}
+          disabled={busy}
+          className="rounded-md bg-[var(--color-gold)] px-5 py-2.5 font-condensed text-base font-bold uppercase tracking-wider text-white hover:bg-[var(--color-goldsoft)] disabled:opacity-60"
+        >
+          Approve — Publish
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={busy}
+          className="rounded-md border border-[#c8102e] px-5 py-2.5 font-condensed text-base font-bold uppercase tracking-wider text-[#c8102e] hover:bg-[#c8102e] hover:text-white disabled:opacity-60"
+        >
+          Delete
+        </button>
+      </div>
+    </article>
+  );
+}
+
 function OwnerInbox({ onBack }: { onBack: () => void }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(true);
@@ -3012,7 +3091,9 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
   const unlock = useMutation({
     mutationFn: async () => await api.listQuoteRequests({ limit: 50, passcode }),
     onSuccess: (data) => {
-      queryClient.setQueryData(["inboxQuotes", passcode], data);
+      // Query keys never carry the passcode (security fix, 2026-12-10):
+      // the credential must not sit in the React Query cache.
+      queryClient.setQueryData(["inboxQuotes"], data);
       setUnlockError("");
       setUnlocked(true);
     },
@@ -3022,19 +3103,19 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
   });
 
   const quotesQuery = useQuery({
-    queryKey: ["inboxQuotes", passcode],
+    queryKey: ["inboxQuotes"],
     queryFn: async () => await api.listQuoteRequests({ limit: 50, passcode }),
     enabled: unlocked,
     retry: false,
   });
   const messagesQuery = useQuery({
-    queryKey: ["inboxMessages", passcode],
+    queryKey: ["inboxMessages"],
     queryFn: async () => await api.listContactMessages({ limit: 50, passcode }),
     enabled: unlocked,
     retry: false,
   });
   const documentsQuery = useQuery({
-    queryKey: ["inboxDocuments", passcode],
+    queryKey: ["inboxDocuments"],
     queryFn: async () => await api.listDocumentUploads({ limit: 50, passcode }),
     enabled: unlocked,
     retry: false,
@@ -3049,17 +3130,41 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
   });
 
   const flatFeeQuery = useQuery({
-    queryKey: ["inboxFlatFee", passcode],
+    queryKey: ["inboxFlatFee"],
     queryFn: async () => await api.listFlatFeeLeads({ limit: 50, passcode }),
     enabled: unlocked,
     retry: false,
   });
 
   const driversQuery = useQuery({
-    queryKey: ["inboxDrivers", passcode],
+    queryKey: ["inboxDrivers"],
     queryFn: async () => await api.listDriverApplications({ limit: 50, passcode }),
     enabled: unlocked,
     retry: false,
+  });
+
+  // Reviews waiting for approval — nothing goes public until the owner
+  // approves it here (security fix, 2026-12-10).
+  const pendingReviewsQuery = useQuery({
+    queryKey: ["inboxPendingReviews"],
+    queryFn: async () => await api.listPendingReviews({ limit: 50, passcode }),
+    enabled: unlocked,
+    retry: false,
+  });
+
+  const approveReview = useMutation({
+    mutationFn: async (id: number) => await api.approveReview({ id, passcode }),
+    onSuccess: () => {
+      void pendingReviewsQuery.refetch();
+      void queryClient.invalidateQueries({ queryKey: ["visitorReviews"] });
+    },
+  });
+  const deleteReview = useMutation({
+    mutationFn: async (id: number) => await api.deleteReview({ id, passcode }),
+    onSuccess: () => {
+      void pendingReviewsQuery.refetch();
+      void queryClient.invalidateQueries({ queryKey: ["visitorReviews"] });
+    },
   });
 
   const quotes = quotesQuery.data?.requests ?? [];
@@ -3068,6 +3173,7 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
   const blogPosts = blogQuery.data?.posts ?? [];
   const flatFeeLeads = flatFeeQuery.data?.leads ?? [];
   const driverApplications = driversQuery.data?.applications ?? [];
+  const pendingReviews = pendingReviewsQuery.data?.reviews ?? [];
 
   // Publish-a-post form (moved here from the public Blog & Guides section —
   // owner controls belong only in this passcode-gated area). It reuses the
@@ -3101,8 +3207,8 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
     setBlogError("");
     publishPost.mutate();
   };
-  const loadError = quotesQuery.error ?? messagesQuery.error ?? documentsQuery.error ?? flatFeeQuery.error ?? driversQuery.error;
-  const refreshing = quotesQuery.isFetching || messagesQuery.isFetching || documentsQuery.isFetching || flatFeeQuery.isFetching || driversQuery.isFetching;
+  const loadError = quotesQuery.error ?? messagesQuery.error ?? documentsQuery.error ?? flatFeeQuery.error ?? driversQuery.error ?? pendingReviewsQuery.error;
+  const refreshing = quotesQuery.isFetching || messagesQuery.isFetching || documentsQuery.isFetching || flatFeeQuery.isFetching || driversQuery.isFetching || pendingReviewsQuery.isFetching;
 
   const submitUnlock = () => {
     if (!passcode) { setUnlockError("Enter the owner passcode to open the inbox."); return; }
@@ -3119,6 +3225,7 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
     void queryClient.removeQueries({ queryKey: ["inboxDocuments"] });
     void queryClient.removeQueries({ queryKey: ["inboxFlatFee"] });
     void queryClient.removeQueries({ queryKey: ["inboxDrivers"] });
+    void queryClient.removeQueries({ queryKey: ["inboxPendingReviews"] });
   };
 
   const refreshInbox = () => {
@@ -3128,6 +3235,7 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
     void blogQuery.refetch();
     void flatFeeQuery.refetch();
     void driversQuery.refetch();
+    void pendingReviewsQuery.refetch();
   };
 
   const tabBtn = (id: InboxTab, label: string, count: number) => (
@@ -3177,7 +3285,7 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
               noValidate
             >
               <p className="text-[15px] leading-relaxed text-[var(--color-mist)]">
-                Enter the owner passcode to see everything carriers have sent through this website. Repeated wrong tries lock owner access for up to 15 minutes.
+                Enter the owner passcode to see everything carriers have sent through this website. Wrong tries slow down further tries, so guessing the passcode takes far too long to be worth trying.
               </p>
               <div className="max-w-md">
                 <label className={labelCls} htmlFor="inbox-passcode">Owner Passcode *</label>
@@ -3204,6 +3312,7 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
                   {tabBtn("blog", "Blog Posts", blogPosts.length)}
                   {tabBtn("flatfee", "Flat Fee $120", flatFeeLeads.length)}
                   {tabBtn("drivers", "Driving Jobs", driverApplications.length)}
+                  {tabBtn("reviews", "Reviews to Approve", pendingReviews.length)}
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -3274,6 +3383,28 @@ function OwnerInbox({ onBack }: { onBack: () => void }) {
                     <p className="text-[15px] text-[var(--color-mist)]">No driving job applications yet. When a driver applies from the Driver Recruitment banner's Apply Now form, their name, phone, license and state will appear here.</p>
                   ) : (
                     driverApplications.map((app) => <DriverApplicationCard key={app.id} app={app} />)
+                  )
+                )}
+                {tab === "reviews" && (
+                  pendingReviewsQuery.isLoading ? (
+                    <p className="text-[15px] text-[var(--color-mist)]" role="status">Loading reviews waiting for approval…</p>
+                  ) : pendingReviews.length === 0 ? (
+                    <p className="text-[15px] text-[var(--color-mist)]">No reviews waiting for approval. New reviews from the Add a Review form appear here first — nothing goes live on the site until you approve it.</p>
+                  ) : (
+                    <div className="space-y-4">
+                      <p className="text-[15px] leading-relaxed text-[var(--color-mist)]">
+                        Approve a review to publish it in the public Reviews section, or delete it to drop it for good.
+                      </p>
+                      {pendingReviews.map((r) => (
+                        <PendingReviewCard
+                          key={r.id}
+                          r={r}
+                          onApprove={() => approveReview.mutate(r.id)}
+                          onDelete={() => deleteReview.mutate(r.id)}
+                          busy={approveReview.isPending || deleteReview.isPending}
+                        />
+                      ))}
+                    </div>
                   )
                 )}
                 {tab === "blog" && (

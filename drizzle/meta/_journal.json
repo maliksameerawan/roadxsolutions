@@ -57,6 +57,20 @@
       "when": 1795726025991,
       "tag": "0008_add_driver_applications_table",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796863891004,
+      "tag": "0009_security_owner_credentials_and_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796863891004,
+      "tag": "0010_reviews_approval_status",
+      "breakpoints": true
     }
   ]
 }

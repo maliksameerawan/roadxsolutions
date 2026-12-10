@@ -1,6 +1,6 @@
 // Drizzle schema for RoadxSolutions.
 //
-// Seven tables:
+// Ten tables:
 //  - quote_requests: carriers who asked for a dispatch quote (Get a Quote form)
 //  - contact_messages: general contact-form messages
 //  - document_uploads: setup documents carriers uploaded from the Setup
@@ -8,12 +8,24 @@
 //  - blog_posts: blog posts the owner publishes from the Blog & Guides
 //    section (title, category, plain-text content with blank-line paragraphs)
 //  - owner_auth_attempts: one row per FAILED owner-passcode attempt, used
-//    to lock owner access after repeated wrong guesses (brute-force
-//    protection for the passcode that guards carrier personal data);
-//    rows are cleared on every successful owner sign-in
+//    to slow down repeated wrong guesses (progressive tarpit — see
+//    actions.ts); rows are cleared on every successful owner sign-in
+//  - owner_credentials: the single row (id 1) holding the owner passcode
+//    verifier — a PBKDF2-SHA256 hash with a fresh random salt per
+//    credential (see actions.ts). NO credential material lives in source
+//    any more; the row is created by rotateOwnerPasscode, and until it
+//    exists every owner action refuses to run (fail closed).
+//  - rate_limit_events: one row per public write/lookup, keyed by action
+//    and caller identifier (submitted email/phone/MC number) plus a
+//    global key — the server-side abuse limits in actions.ts. The action
+//    context carries no client IP, so these keys are the closest the
+//    runtime allows; rows older than a day are pruned on each check.
 //  - reviews: visitor-submitted reviews from the "Add a review" form in
 //    the Reviews section (name, truck type, 1–5 star rating, text);
-//    public — listed on the site next to the built-in carrier reviews
+//    new reviews start as status 'pending' and only appear publicly once
+//    the owner approves them (listReviews filters to 'approved');
+//    reviews that were already live before the approval flow stay
+//    'approved' (migration 0010)
 //  - flat_fee_leads: carriers who claimed the hero's $120 Flat Fee offer
 //    via the Claim button's form (name, phone, email, truck type, MC
 //    number); read by the owner in the Owner Inbox's Flat Fee tab
@@ -53,6 +65,9 @@ export const documentUploads = sqliteTable("document_uploads", {
   fileName: text("file_name").notNull(),
   mimeType: text("mime_type").notNull(),
   fileSize: integer("file_size").notNull().default(0),
+  // SHA-256 hex of the stored bytes — abuse tracing / duplicate spotting.
+  // (Uploader IP is not available: the action context carries no client IP.)
+  fileHash: text("file_hash").notNull().default(""),
   blobKey: text("blob_key").notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
@@ -87,6 +102,9 @@ export const reviews = sqliteTable("reviews", {
   truckType: text("truck_type").notNull().default(""),
   rating: integer("rating").notNull().default(5),
   text: text("text").notNull(),
+  status: text("status", { enum: ["pending", "approved", "rejected"] })
+    .notNull()
+    .default("pending"),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -118,6 +136,23 @@ export const driverApplications = sqliteTable("driver_applications", {
 export const ownerAuthAttempts = sqliteTable("owner_auth_attempts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   attemptedAt: integer("attempted_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export const ownerCredentials = sqliteTable("owner_credentials", {
+  id: integer("id").primaryKey(),
+  verifier: text("verifier").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export const rateLimitEvents = sqliteTable("rate_limit_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  action: text("action").notNull(),
+  key: text("key").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
 });

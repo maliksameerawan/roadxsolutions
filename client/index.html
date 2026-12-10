@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Content Security Policy (security fix, 2026-12-10): everything the
+         page loads is same-origin (scripts, self-hosted fonts, images) —
+         the only outside destinations are plain links (WhatsApp, Maps),
+         which this does not cover. frame-ancestors cannot be set from a
+         meta tag; it needs a host response header, which this space's
+         host does not expose to the app — flagged for the host instead. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <!-- Placeholder icon link: main.tsx points it at the bundled RX emblem
          favicon asset on load (a /favicon.ico fetch would live outside the
          space's routes and fail auth). -->
