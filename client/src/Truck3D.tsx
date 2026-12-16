@@ -18,7 +18,8 @@
 // WebGL or the model genuinely cannot run on a device, the stage stays
 // empty navy — never a photo.
 //
-// The model file itself was slimmed down for weak webviews (the // app's embedded browser among them), because the original packaging
+// The model file itself was slimmed down for weak webviews (the
+// app's embedded browser among them), because the original packaging
 // asked the GPU path to do several expensive things before the first
 // frame could appear:
 //  - its textures were 2048×2048 WebP — about 9.4M pixels to decode
@@ -239,6 +240,122 @@ interface FallbackModel {
   sizeZ: number;
 }
 
+
+// Embedded-texture repair. GLTFLoader turns the GLB's embedded images
+// into blob: URLs and fetches them back; where the page's CSP refuses
+// blob: fetches (connect-src 'self' — the embedded webview and the audit
+// capture both do this), every texture silently fails and the black
+// truck renders as a washed-out white silhouette, because the paint
+// and tyre colours live in those textures. So the textures are also
+// decoded straight from the GLB bytes (createImageBitmap on a Blob
+// object needs no URL and no fetch) and assigned to the materials by
+// name. Same images, same slots — in an environment where the loader's
+// own textures worked, this simply replaces them with identical ones.
+type GltfTextureRef = { index: number };
+type GltfMaterialDef = {
+  name?: string;
+  pbrMetallicRoughness?: {
+    baseColorTexture?: GltfTextureRef;
+    metallicRoughnessTexture?: GltfTextureRef;
+  };
+  normalTexture?: GltfTextureRef;
+  emissiveTexture?: GltfTextureRef;
+  occlusionTexture?: GltfTextureRef;
+};
+
+async function repairModelTextures(
+  model: THREE.Object3D,
+  knownBuffer?: ArrayBuffer,
+): Promise<void> {
+  try {
+    const buf =
+      knownBuffer ?? (await (await fetch(truckGlbUrl)).arrayBuffer());
+    const view = new DataView(buf);
+    if (view.getUint32(0, true) !== 0x46546c67) return; // "glTF"
+    const jsonLength = view.getUint32(12, true);
+    const gltf = JSON.parse(
+      new TextDecoder().decode(new Uint8Array(buf, 20, jsonLength)),
+    ) as {
+      materials?: GltfMaterialDef[];
+      textures?: Array<{ source?: number }>;
+      images?: Array<{ bufferView?: number; mimeType?: string }>;
+      bufferViews?: Array<{ byteOffset?: number; byteLength: number }>;
+    };
+    const binStart = 20 + jsonLength + 8; // BIN chunk header
+    const textureCache = new Map<string, THREE.Texture>();
+    const textureFor = async (
+      ref: GltfTextureRef | undefined,
+      srgb: boolean,
+    ): Promise<THREE.Texture | null> => {
+      if (!ref) return null;
+      const imageIndex = gltf.textures?.[ref.index]?.source;
+      const image =
+        imageIndex !== undefined ? gltf.images?.[imageIndex] : undefined;
+      const bufferView =
+        image?.bufferView !== undefined
+          ? gltf.bufferViews?.[image.bufferView]
+          : undefined;
+      if (!image || !bufferView) return null;
+      const key = `${imageIndex}:${srgb ? "srgb" : "linear"}`;
+      const cached = textureCache.get(key);
+      if (cached) return cached;
+      const start = binStart + (bufferView.byteOffset ?? 0);
+      const blob = new Blob(
+        [new Uint8Array(buf, start, bufferView.byteLength)],
+        { type: image.mimeType ?? "image/jpeg" },
+      );
+      const bitmap = await createImageBitmap(blob);
+      const tex = new THREE.Texture(bitmap);
+      tex.flipY = false; // glTF UV convention
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      textureCache.set(key, tex);
+      return tex;
+    };
+
+    const byName = new Map<string, GltfMaterialDef>();
+    for (const def of gltf.materials ?? []) {
+      if (def.name) byName.set(def.name, def);
+    }
+    const materials = new Set<THREE.MeshStandardMaterial>();
+    model.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial) materials.add(m);
+        }
+      }
+    });
+    for (const m of materials) {
+      const def = byName.get(m.name);
+      if (!def) continue;
+      const pbr = def.pbrMetallicRoughness;
+      const [map, normalMap, roughMetal, emissiveMap, aoMap] =
+        await Promise.all([
+          textureFor(pbr?.baseColorTexture, true),
+          textureFor(def.normalTexture, false),
+          textureFor(pbr?.metallicRoughnessTexture, false),
+          textureFor(def.emissiveTexture, true),
+          textureFor(def.occlusionTexture, false),
+        ]);
+      if (map) m.map = map;
+      if (normalMap) m.normalMap = normalMap;
+      if (roughMetal) {
+        m.roughnessMap = roughMetal;
+        m.metalnessMap = roughMetal;
+      }
+      if (emissiveMap) m.emissiveMap = emissiveMap;
+      if (aoMap) m.aoMap = aoMap;
+      m.needsUpdate = true;
+    }
+  } catch {
+    // Best effort only: if anything here fails, the loader's own
+    // textures (where they could load) remain in place.
+  }
+}
+
 // Draws a material's texture once to an offscreen canvas and returns a
 // per-UV sampler of linear colours. Returns null when the texture
 // cannot be read (the face then uses the flat material colour).
@@ -281,6 +398,7 @@ async function buildFallbackModel(signal: AbortSignal): Promise<FallbackModel> {
   const buf = await res.arrayBuffer();
   const gltf = await new GLTFLoader().parseAsync(buf, "");
   const model = gltf.scene;
+  await repairModelTextures(model, buf);
   const trailer = model.getObjectByName("trailer");
   if (trailer) trailer.removeFromParent();
   model.updateMatrixWorld(true);
@@ -1128,6 +1246,7 @@ export function Truck3DViewer() {
             }
           }
         });
+        void repairModelTextures(model);
         const box = new THREE.Box3().setFromObject(model);
         const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());

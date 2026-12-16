@@ -1,6 +1,6 @@
 /* Self-hosted brand fonts (Barlow, Barlow Condensed, Playfair Display —
    latin subsets, woff2 files in ./assets/fonts/). These used to load via a
-   render-blocking @import from fonts.googleapis.com: in the webview
+   render-blocking @import from fonts.googleapis.com: in the embedded webview
    that remote stylesheet could stall first paint indefinitely, leaving a
    completely white page. Local @font-face files can never block the page
    on an outside network request. */
@@ -151,6 +151,7 @@
   --dim: #4c5a70;
   --border: #dbe1ea;
   --accent: #c8102e;
+  --on-accent: #ffffff;
   --radius: 12px;
   --space-surface: var(--surface);
   --space-surface-alt: #eef2f8;
@@ -208,4 +209,38 @@ img {
   .rx-spin-slow { animation: none; }
   .rx-marquee-track { animation: none; }
   html { scroll-behavior: auto; }
+}
+
+/* Scroll-story animation layer (ScrollStory.tsx, 2026-12-15): heading
+   word-rise reveal, giant faded background words drifting as their
+   section passes, and the journey's scroll cue. Transform/opacity
+   only, so all of it stays cheap on phones. */
+@keyframes rx-word-rise {
+  from { opacity: 0; transform: translateY(0.45em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rx-word-rise {
+  animation: rx-word-rise 0.65s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+@keyframes rx-giant-drift {
+  from { transform: translateX(3%); }
+  to { transform: translateX(-3%); }
+}
+@supports (animation-timeline: view()) {
+  .rx-giant {
+    animation: rx-giant-drift linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes rx-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+.rx-bob {
+  animation: rx-bob 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx-word-rise { animation: none; }
+  .rx-giant { animation: none; }
+  .rx-bob { animation: none; }
 }

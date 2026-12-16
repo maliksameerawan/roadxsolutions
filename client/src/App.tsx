@@ -20,6 +20,7 @@ import { ErrorBoundary } from "./ErrorBoundary";
 // textures, no transmission shaders — so WebGL has the least possible
 // work to do in weak webviews).
 import { Truck3DViewer, TruckStageEmpty } from "./Truck3D";
+import { AnimatedHeadingText, GiantWord, ScrollJourney } from "./ScrollStory";
 
 import heroImg from "./assets/hero.webp";
 import truckGlbUrl from "./assets/semi-truck-black.glb";
@@ -1267,9 +1268,9 @@ function Hero({ onSelectTruck }: { onSelectTruck: (name: string) => void }) {
               <span className="h-1.5 w-1.5 rounded-full bg-[#c8102e]" /> Premium Dispatch Services
             </p>
             <h1 className="mt-5 font-serif text-[38px] font-extrabold leading-[1.06] text-white sm:mt-6 sm:text-6xl xl:text-7xl">
-              Move More.
-              <span className="block text-white underline decoration-[#c8102e] decoration-[6px] underline-offset-8">Earn More.</span>
-              Stress Less.
+              <AnimatedHeadingText segments={[{ text: "Move More." }]} />
+              <span className="block text-white"><AnimatedHeadingText segments={[{ text: "Earn More.", className: "underline decoration-[#c8102e] decoration-4 underline-offset-4 sm:decoration-[6px] sm:underline-offset-8" }]} /></span>
+              <AnimatedHeadingText segments={[{ text: "Stress Less." }]} />
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:mt-7 sm:text-lg">
               RoadxSolutions puts you in the driver's seat. We handle the loads, the paperwork and the
@@ -1347,12 +1348,13 @@ function Hero({ onSelectTruck }: { onSelectTruck: (name: string) => void }) {
 
 function Services() {
   return (
-    <section id="services" className="scroll-mt-28 bg-[var(--color-night)] py-12 sm:py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4">
+    <section id="services" className="relative scroll-mt-28 overflow-hidden bg-[var(--color-night)] py-12 sm:py-16 lg:py-24">
+      <GiantWord word="Services" className="right-0 top-0 text-[24vw] text-[#0a1f3d]/[0.05] lg:text-[15rem]" />
+      <div className="relative mx-auto max-w-7xl px-4">
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex justify-center"><Kicker>Our Services</Kicker></div>
           <h2 className="mt-4 font-serif text-3xl font-bold text-[var(--color-paper)] sm:text-5xl">
-            Everything You Need <span className="text-[var(--color-gold)]">On One Platform</span>
+            <AnimatedHeadingText scramble segments={[{ text: "Everything You Need " }, { text: "On One Platform", className: "text-[var(--color-gold)]" }]} />
           </h2>
           <p className="mt-4 text-lg text-[var(--color-mist)]">
             From finding the best loads to handling all the backend work — we've got every mile covered.
@@ -1383,7 +1385,7 @@ function Services() {
             <div>
               <Kicker>Back-Office Suite</Kicker>
               <h3 className="mt-3 font-condensed text-3xl font-bold uppercase leading-none text-[var(--color-paper)] sm:text-5xl">
-                Complete Logistics Support
+                <AnimatedHeadingText segments={[{ text: "Complete Logistics Support" }]} />
               </h3>
             </div>
             <p className="hidden max-w-sm text-[var(--color-mist)] md:block">
@@ -1596,7 +1598,7 @@ function About() {
         <div className="mx-auto max-w-3xl text-center">
           <div className="flex justify-center"><Kicker dark={false}>About Us</Kicker></div>
           <h2 className="mt-4 font-condensed text-3xl font-bold uppercase leading-[1.05] sm:text-5xl">
-            Your Partner in Trucking.<br />Your Success Is Our Mission.
+            <AnimatedHeadingText segments={[{ text: "Your Partner in Trucking." }]} /><br /><AnimatedHeadingText segments={[{ text: "Your Success Is Our Mission." }]} />
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-[var(--color-inkdim)]">
             RoadxSolutions provides professional truck dispatch services and complete back-office support for
@@ -1627,11 +1629,12 @@ function About() {
 function TruckTypes({ onQuote, active, onSelect }: { onQuote: (truckType: string) => void; active: number; onSelect: (index: number) => void }) {
   const t = TRUCK_TYPES[active] ?? TRUCK_TYPES[0]!;
   return (
-    <section id="truck-types" className="scroll-mt-28 bg-[#0a1f3d] py-12 sm:py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4">
+    <section id="truck-types" className="relative scroll-mt-28 overflow-hidden bg-[#0a1f3d] py-12 sm:py-16 lg:py-24">
+      <GiantWord word="Trucks" className="right-0 top-0 text-[24vw] text-white/[0.05] lg:text-[15rem]" />
+      <div className="relative mx-auto max-w-7xl px-4">
         <Kicker onDark>Transport Types</Kicker>
         <h2 className="mt-4 max-w-3xl font-condensed text-3xl font-bold uppercase leading-[1.02] text-white sm:text-6xl">
-          Reliable Solutions for Every Truck Operation
+          <AnimatedHeadingText scramble segments={[{ text: "Reliable Solutions for Every Truck Operation" }]} />
         </h2>
         <div className="mt-10 flex flex-wrap gap-2" role="tablist" aria-label="Truck types">
           {TRUCK_TYPES.map((tt, i) => (
@@ -1684,13 +1687,14 @@ const WHY_POINTS = [
 
 function WhyUs() {
   return (
-    <section id="why-us" className="scroll-mt-28 bg-[var(--color-coal)] py-12 sm:py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4">
+    <section id="why-us" className="relative scroll-mt-28 overflow-hidden bg-[var(--color-coal)] py-12 sm:py-16 lg:py-24">
+      <GiantWord word="Dispatch" className="left-0 top-0 text-[22vw] text-[#0a1f3d]/[0.05] lg:text-[14rem]" />
+      <div className="relative mx-auto max-w-7xl px-4">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
             <Kicker>Why RoadxSolutions</Kicker>
             <h2 className="mt-4 font-serif text-3xl font-bold text-[var(--color-paper)] sm:text-5xl">
-              Your Success Is <span className="text-[var(--color-gold)]">Our Business</span>
+              <AnimatedHeadingText segments={[{ text: "Your Success Is " }, { text: "Our Business", className: "text-[var(--color-gold)]" }]} />
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-[var(--color-mist)]">
               We only win when you win. Our dispatchers work tirelessly to find you the highest-paying loads,
@@ -1765,7 +1769,7 @@ function Calculator() {
           <div>
             <Kicker dark={false}>Earnings Calculator</Kicker>
             <h2 className="mt-4 font-condensed text-3xl font-bold uppercase leading-[1.05] sm:text-5xl">
-              See Exactly What<br />You Keep
+              <AnimatedHeadingText segments={[{ text: "See Exactly What" }]} /><br /><AnimatedHeadingText segments={[{ text: "You Keep" }]} />
             </h2>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-[var(--color-inkdim)]">
               No hidden math. Enter your weekly gross and slide the dispatch fee to the rate on your quote —
@@ -2073,7 +2077,7 @@ function HowItWorks() {
           <div>
             <Kicker>Get Started</Kicker>
             <h2 className="mt-4 font-condensed text-3xl font-bold uppercase leading-[1.05] text-[var(--color-paper)] sm:text-5xl">
-              Rolling in Four Simple Steps
+              <AnimatedHeadingText segments={[{ text: "Rolling in Four Simple Steps" }]} />
             </h2>
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
               {STEPS.map((s) => (
@@ -2134,7 +2138,7 @@ function VerifyCarrier() {
       <div className="mx-auto max-w-4xl px-4">
         <div className="text-center">
           <div className="flex justify-center"><Kicker dark={false}>Free Carrier Check</Kicker></div>
-          <h2 className="mt-4 font-condensed text-3xl font-bold uppercase leading-[1.05] sm:text-5xl">Ready to Verify a Carrier?</h2>
+          <h2 className="mt-4 font-condensed text-3xl font-bold uppercase leading-[1.05] sm:text-5xl"><AnimatedHeadingText segments={[{ text: "Ready to Verify a Carrier?" }]} /></h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--color-inkdim)]">
             Instant carrier check straight from the official FMCSA SAFER database. No sign-up, no cost —
             enter an MC or USDOT number and see authority status before you book.
@@ -2244,7 +2248,7 @@ function Guides() {
           <div>
             <Kicker>Blog &amp; Guides</Kicker>
             <h2 className="mt-4 font-condensed text-3xl font-bold uppercase leading-[1.05] text-[var(--color-paper)] sm:text-5xl">
-              Carrier Vetting &amp; FMCSA Guides
+              <AnimatedHeadingText segments={[{ text: "Carrier Vetting & FMCSA Guides" }]} />
             </h2>
           </div>
           <p className="max-w-sm text-[var(--color-mist)]">
@@ -2470,7 +2474,7 @@ function Testimonials() {
       <div className="mx-auto max-w-7xl px-4">
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex justify-center"><Kicker dark={false}>Carrier Reviews</Kicker></div>
-          <h2 className="mt-4 font-serif text-3xl font-bold sm:text-5xl">What Carriers Say About <span className="text-[#c8102e]">RoadxSolutions</span></h2>
+          <h2 className="mt-4 font-serif text-3xl font-bold sm:text-5xl"><AnimatedHeadingText segments={[{ text: "What Carriers Say About " }, { text: "RoadxSolutions", className: "text-[#c8102e]" }]} /></h2>
           <p className="mt-4 text-lg text-[var(--color-inkdim)]">Real feedback from the owner-operators and small fleets who run with us every week.</p>
         </div>
 
@@ -2599,7 +2603,7 @@ function Faq() {
       <div className="mx-auto max-w-4xl px-4">
         <div className="text-center">
           <div className="flex justify-center"><Kicker>FAQ</Kicker></div>
-          <h2 className="mt-4 font-condensed text-3xl font-bold uppercase text-[var(--color-paper)] sm:text-5xl">Questions, Answered Straight</h2>
+          <h2 className="mt-4 font-condensed text-3xl font-bold uppercase text-[var(--color-paper)] sm:text-5xl"><AnimatedHeadingText scramble segments={[{ text: "Questions, Answered Straight" }]} /></h2>
         </div>
         <div className="mt-10 divide-y divide-[var(--color-line)] rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)]">
           {FAQS.map((f, i) => (
@@ -2654,12 +2658,13 @@ function QuoteForm({ truckType, setTruckType }: { truckType: string; setTruckTyp
     <section id="quote" className="relative scroll-mt-28 overflow-hidden py-12 sm:py-16 lg:py-24">
       <img src={heroImg} alt="" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-[#0a1f3d]/95" />
+      <GiantWord word="Quote" className="right-0 top-0 text-[24vw] text-white/[0.05] lg:text-[15rem]" />
       <div className="relative mx-auto max-w-7xl px-4">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <Kicker onDark>Get a Quote</Kicker>
             <h2 className="mt-4 font-serif text-3xl font-bold leading-tight text-white sm:text-5xl">
-              Get Started Today — <span className="text-[#c8102e]">$0 Upfront</span>
+              <AnimatedHeadingText segments={[{ text: "Get Started Today — " }, { text: "$0 Upfront", className: "text-[#c8102e]" }]} />
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-white/75">
               Tell us about your truck and we'll come back with your exact dispatch rate and a first load plan.
@@ -2789,7 +2794,7 @@ function Contact() {
     <section id="contact" className="scroll-mt-28 bg-[var(--color-night)] py-12 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4">
         <Kicker>Contact Us</Kicker>
-        <h2 className="mt-4 font-condensed text-3xl font-bold uppercase text-[var(--color-paper)] sm:text-5xl">Talk to a Real Dispatcher</h2>
+        <h2 className="mt-4 font-condensed text-3xl font-bold uppercase text-[var(--color-paper)] sm:text-5xl"><AnimatedHeadingText segments={[{ text: "Talk to a Real Dispatcher" }]} /></h2>
         <div className="mt-10 grid gap-5 lg:grid-cols-[1fr_1.2fr]">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <div className={card}>
@@ -3638,6 +3643,10 @@ export function App() {
               <Truck3DViewer />
             </ErrorBoundary>
             <Hero onSelectTruck={selectTruck} />
+            {/* Scroll-driven container journey (stack -> crane -> truck
+                -> doors -> services), the lightweight reel-style
+                animation layer. The 360 truck above is untouched. */}
+            <ScrollJourney onSkip={() => scrollToId("services")} />
             <Services />
             <About />
             <TruckTypes onQuote={quoteFor} active={truckIndex} onSelect={setTruckIndex} />
